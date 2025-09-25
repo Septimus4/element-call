@@ -81,14 +81,14 @@ function useMuteState(
 export function useMuteStates(isJoined: boolean): MuteStates {
   const devices = useMediaDevices();
 
-  const { skipLobby, defaultAudioEnabled, defaultVideoEnabled } =
+  const { skipLobby, audioMutedByDefault, defaultAudioEnabled, defaultVideoEnabled } =
     useUrlParams();
 
   const audio = useMuteState(
     devices.audioInput,
     () =>
       (defaultAudioEnabled ?? Config.get().media_devices.enable_audio) &&
-      allowJoinUnmuted(skipLobby, isJoined),
+      allowJoinUnmuted(skipLobby, audioMutedByDefault, isJoined, "audio"),
   );
   useEffect(() => {
     // If audio is enabled, we need to request the device names again,
@@ -103,7 +103,7 @@ export function useMuteStates(isJoined: boolean): MuteStates {
     devices.videoInput,
     () =>
       (defaultVideoEnabled ?? Config.get().media_devices.enable_video) &&
-      allowJoinUnmuted(skipLobby, isJoined),
+      allowJoinUnmuted(skipLobby, false, isJoined, "video"),
     isEarpiece, // Force video to be unavailable if using earpiece
   );
 
@@ -171,8 +171,32 @@ export function useMuteStates(isJoined: boolean): MuteStates {
   return useMemo(() => ({ audio, video }), [audio, video]);
 }
 
-function allowJoinUnmuted(skipLobby: boolean, isJoined: boolean): boolean {
-  return (
-    (!skipLobby && !isJoined) || import.meta.env.VITE_PACKAGE === "embedded"
-  );
+function allowJoinUnmuted(
+  skipLobby: boolean,
+  audioMutedByDefault: boolean,
+  isJoined: boolean,
+  deviceType: "audio" | "video",
+): boolean {
+  // Always allow unmuting in embedded package
+  if (import.meta.env.VITE_PACKAGE === "embedded") {
+    return true;
+  }
+  
+  // If already joined, allow unmuting
+  if (isJoined) {
+    return true;
+  }
+  
+  // For audio: check audioMutedByDefault parameter
+  if (deviceType === "audio" && audioMutedByDefault) {
+    return false;
+  }
+  
+  // For video: maintain existing behavior - if skipLobby is true, video starts muted
+  if (deviceType === "video" && skipLobby) {
+    return false;
+  }
+  
+  // Default: allow unmuting if not skipping lobby
+  return !skipLobby;
 }

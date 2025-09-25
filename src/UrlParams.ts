@@ -207,6 +207,11 @@ export interface UrlConfiguration {
    */
   skipLobby: boolean;
   /**
+   * When set to true, users join the call with audio muted by default.
+   * This parameter works independently from skipLobby.
+   */
+  audioMutedByDefault: boolean;
+  /**
    * Setting this flag makes element call show the lobby after leaving a call.
    * This is useful for video rooms.
    */
@@ -398,6 +403,7 @@ export const computeUrlParams = (search = "", hash = ""): UrlParams => {
     perParticipantE2EE: true,
     controlledAudioDevices: platform === "desktop" ? false : true,
     skipLobby: true,
+    audioMutedByDefault: false,
     returnToLobby: false,
     sendNotificationType: "notification",
     autoLeaveWhenOthersLeft: false,
@@ -445,6 +451,7 @@ export const computeUrlParams = (search = "", hash = ""): UrlParams => {
         perParticipantE2EE: false,
         controlledAudioDevices: false,
         skipLobby: false,
+        audioMutedByDefault: false,
         returnToLobby: false,
         sendNotificationType: undefined,
         autoLeaveWhenOthersLeft: false,
@@ -515,7 +522,8 @@ export const computeUrlParams = (search = "", hash = ""): UrlParams => {
     allowIceFallback: parser.getFlag("allowIceFallback"),
     perParticipantE2EE: parser.getFlag("perParticipantE2EE"),
     controlledAudioDevices: parser.getFlag("controlledAudioDevices"),
-    skipLobby: isWidget ? parser.getFlag("skipLobby") : false,
+    skipLobby: parser.getFlag("skipLobby"),
+    audioMutedByDefault: parser.getFlag("audioMutedByDefault"),
     // In SPA mode the user should always exit to the home screen when hanging
     // up, rather than being sent back to the lobby
     returnToLobby: isWidget ? parser.getFlag("returnToLobby") : false,
