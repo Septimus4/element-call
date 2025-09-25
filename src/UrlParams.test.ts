@@ -226,6 +226,7 @@ describe("UrlParams", () => {
       perParticipantE2EE: false,
       controlledAudioDevices: false,
       skipLobby: false,
+      audioMutedByDefault: false,
       returnToLobby: false,
       sendNotificationType: undefined,
     };
@@ -240,6 +241,7 @@ describe("UrlParams", () => {
       perParticipantE2EE: true,
       controlledAudioDevices: platform === "desktop" ? false : true,
       skipLobby: true,
+      audioMutedByDefault: false,
       returnToLobby: false,
       sendNotificationType: platform === "desktop" ? "notification" : "ring",
     });
@@ -254,6 +256,7 @@ describe("UrlParams", () => {
       perParticipantE2EE: true,
       controlledAudioDevices: platform === "desktop" ? false : true,
       skipLobby: false,
+      audioMutedByDefault: false,
       returnToLobby: false,
       sendNotificationType: "notification",
       defaultAudioEnabled: true,
@@ -330,6 +333,42 @@ describe("UrlParams", () => {
 
     it("default to false if intent is join_existing", () => {
       expect(computeUrlParams("?intent=join_existing").skipLobby).toBe(false);
+    });
+
+    it("can be set to true in widget mode via URL parameter", () => {
+      expect(
+        computeUrlParams(
+          "?skipLobby=true&widgetId=12345&parentUrl=https%3A%2F%2Flocalhost%2Ffoo",
+        ).skipLobby,
+      ).toBe(true);
+    });
+
+    it("can be set to true in SPA mode via URL parameter", () => {
+      expect(computeUrlParams("?skipLobby=true").skipLobby).toBe(true);
+    });
+  });
+
+  describe("audioMutedByDefault", () => {
+    it("defaults to false", () => {
+      expect(computeUrlParams().audioMutedByDefault).toBe(false);
+    });
+
+    it("can be set to true in widget mode", () => {
+      expect(
+        computeUrlParams(
+          "?audioMutedByDefault=true&widgetId=12345&parentUrl=https%3A%2F%2Flocalhost%2Ffoo",
+        ).audioMutedByDefault,
+      ).toBe(true);
+    });
+
+    it("can be set to true in SPA mode", () => {
+      expect(computeUrlParams("?audioMutedByDefault=true").audioMutedByDefault).toBe(true);
+    });
+
+    it("works independently from skipLobby", () => {
+      const params = computeUrlParams("?audioMutedByDefault=true&skipLobby=false");
+      expect(params.audioMutedByDefault).toBe(true);
+      expect(params.skipLobby).toBe(false);
     });
   });
   describe("header", () => {
